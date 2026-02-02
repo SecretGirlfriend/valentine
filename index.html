@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine 💖</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#ff5f6d,#ffc371);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    background:white;
+    width:380px;
+    padding:25px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);
+    position:relative;
+    overflow:hidden;
+}
+
+.heart{
+    font-size:50px;
+    animation:beat 1s infinite;
+}
+
+@keyframes beat{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.2);}
+}
+
+h2{color:#ff4d6d;}
+
+.score{
+    font-size:14px;
+    color:#555;
+    margin-bottom:10px;
+}
+
+.options button{
+    width:100%;
+    margin:8px 0;
+    padding:12px;
+    border:none;
+    border-radius:25px;
+    font-size:16px;
+    cursor:pointer;
+    background:#ffe0e9;
+}
+
+.options button:hover{
+    background:#ffccd5;
+}
+
+/* Ribbon */
+.ribbon{
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:100%;
+    background:#ff4d6d;
+    color:white;
+    padding:18px;
+    font-size:18px;
+    animation:slideUp .4s ease;
+}
+
+@keyframes slideUp{
+    from{transform:translateY(100%);}
+    to{transform:translateY(0);}
+}
+
+/* Valentine buttons */
+#yesBtn{
+    background:#ff4d6d;
+    color:white;
+    border:none;
+    padding:12px 22px;
+    border-radius:25px;
+    cursor:pointer;
+}
+
+#noBtn{
+    background:#adb5bd;
+    border:none;
+    padding:12px 22px;
+    border-radius:25px;
+    cursor:pointer;
+    position:absolute;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ONLY CSK MUSIC -->
+<audio id="csk" src="csk.mp3" preload="auto"></audio>
+
+<div class="container" id="box">
+    <div class="heart">❤️</div>
+    <h2>Valentine Special 💘</h2>
+    <p>Tap to start</p>
+    <button onclick="start()">Start ▶️</button>
+</div>
+
+<script>
+let qIndex = 0;
+let score = 0;
+let noCount = 0;
+
+const questions = [
+{
+q:"Who am I?",
+options:["Me","You","Your Secret Boyfriend","Don't Know"],
+correct:2,
+comment:"You want to know me right? 😌"
+},
+{
+q:"Where we met for the first time?",
+options:["Online Meeting","Event","College","Cafe"],
+correct:0,
+comment:"Nice memory 😍"
+},
+{
+q:"Who is my favourite cricketer?",
+options:["Dhoni","Kohli","Rohit Sharma","Hardik Pandya"],
+correct:0,
+comment:"Thala for a reason 🏏🔥",
+csk:true
+},
+{
+q:"Where do you want to go after getting into relation?",
+options:["Coorg","Ooty","Ladakh","Aruku"],
+correct:null,
+comment:"Hammayya 😌 Noted, thank you ❤️"
+}
+];
+
+function start(){
+    loadQuestion();
+}
+
+function loadQuestion(){
+    const q = questions[qIndex];
+    document.getElementById("box").innerHTML = `
+        <div class="score">Score: ${score} / ${questions.length}</div>
+        <h2>${q.q}</h2>
+        <div class="options">
+            ${q.options.map((o,i)=>`<button onclick="answer(${i})">${o}</button>`).join("")}
+        </div>
+    `;
+}
+
+function answer(i){
+    const q = questions[qIndex];
+    const box = document.getElementById("box");
+
+    // REMOVE question immediately
+    box.innerHTML = `
+        <div class="score">Score: ${score} / ${questions.length}</div>
+    `;
+
+    // CHECK ANSWER
+    if(q.correct === null || i === q.correct){
+        score++;
+
+        // 🔥 CSK MUSIC — DIRECT CLICK TRIGGER
+        if(q.csk){
+            const csk = document.getElementById("csk");
+            csk.currentTime = 0;
+            csk.play(); // THIS WILL PLAY ✅
+        }
+
+        showRibbon(q.comment || "Nice 😍");
+    } else {
+        showRibbon("Don't you know? 😡");
+    }
+}
+
+function showRibbon(text){
+    const box = document.getElementById("box");
+    const ribbon = document.createElement("div");
+    ribbon.className = "ribbon";
+    ribbon.innerHTML = text;
+    box.appendChild(ribbon);
+
+    setTimeout(()=>{
+        ribbon.remove();
+        nextQuestion();
+    },3000); // ⏱ 3 seconds
+}
+
+function nextQuestion(){
+    qIndex++;
+    if(qIndex < questions.length){
+        loadQuestion();
+    } else {
+        valentine();
+    }
+}
+
+function valentine(){
+    document.getElementById("box").innerHTML = `
+        <div class="score">Final Score: ${score} / ${questions.length}</div>
+        <h2>Will you be my Valentine? 💖</h2><br>
+        <button id="yesBtn" onclick="yes()">Yes 😍</button>
+        <button id="noBtn" onclick="no()">No</button>
+        <p id="msg" style="margin-top:15px;color:#ff4d6d;"></p>
+    `;
+}
+
+function no(){
+    noCount++;
+    const noBtn = document.getElementById("noBtn");
+    const msg = document.getElementById("msg");
+    const box = document.getElementById("box");
+
+    if(noCount >= 10){
+        msg.innerHTML = "❌ Sorry, system not accepting this answer 😌";
+        noBtn.style.display="none";
+        return;
+    }
+
+    const texts=["Are you sure? 🤨","Pakka? 😐","Think once 😏","inko sari alochinchu😌", "Dandam pedata inkosari alochinchu"];
+    msg.innerHTML = texts[Math.floor(Math.random()*texts.length)];
+
+    const rect = box.getBoundingClientRect();
+    noBtn.style.left = Math.random()*(rect.width-120)+"px";
+    noBtn.style.top  = Math.random()*(rect.height-120)+"px";
+}
+
+function yes(){
+    document.getElementById("box").innerHTML = `
+        <h2>Yayyy ❤️😍</h2>
+        <p>Naa initki yuvarani ga
+		Naa Jeevitaniki Maharani la untava sruthi??</p>
+        <p>nee kosam online meet lo eduru chustu untanu</p>
+	<p>Happy Valentine’s Day 💘</p>
+    `;
+}
+</script>
+
+</body>
+</html>
